@@ -1,5 +1,7 @@
 # nx.js — Utility-First CSS Engine
 
+**[→ Try it live](https://nxjs-custom-styles.netlify.app/)**
+
 A lightweight, zero-build CSS engine. Add `nx-*` classes to your HTML and watch them convert to inline styles—no build step, no compilation, just pure runtime styling.
 
 ## Quick Start
