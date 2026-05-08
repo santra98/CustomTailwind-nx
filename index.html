@@ -1,0 +1,1539 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>nx.js — Utility-First CSS Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap"
+    rel="stylesheet" />
+  <style>
+    :root {
+      /* ── Light theme (base) ── */
+      --bg: #ffffff;
+      --surface: #fafafa;
+      --surface2: #f4f4f5;
+      --border: rgba(0, 0, 0, 0.1);
+      --border2: rgba(0, 0, 0, 0.2);
+      --text: #09090b;
+      --muted: #71717a;
+      --accent: #000000;
+      --accent2: #4f46e5;
+      --font-display: "Inter", -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", monospace;
+
+      --nav-bg: rgba(255, 255, 255, 0.8);
+      --glow-color: rgba(79, 70, 229, 0.05);
+      --hero-grad-start: #000000;
+      --hero-grad-end: #3f3f46;
+      --hero-accent-start: #4f46e5;
+      --hero-accent-end: #3b82f6;
+      --eyebrow-bg: rgba(0, 0, 0, 0.05);
+      --eyebrow-border: rgba(0, 0, 0, 0.1);
+      --btn-primary-bg: #000000;
+      --btn-primary-text: #ffffff;
+      --btn-primary-hover: #27272a;
+      --btn-primary-shadow: 0 4px 14px 0 rgba(0, 0, 0, 0.1);
+      --btn-secondary-bg: rgba(0, 0, 0, 0.02);
+      --btn-secondary-border: rgba(0, 0, 0, 0.1);
+      --btn-secondary-hover: rgba(0, 0, 0, 0.05);
+      --stats-bg: rgba(255, 255, 255, 0.5);
+      --pre-bg: #f4f4f5;
+      --pre-color: #3f3f46;
+      --tok-cls: #2563eb;
+      --tok-prop: #9333ea;
+      --tok-val: #d97706;
+      --tok-cmt: #71717a;
+      --tok-tag: #db2777;
+      --tok-attr: #7c3aed;
+      --playground-bg: #ffffff;
+      --playground-header-bg: rgba(0, 0, 0, 0.02);
+      --pg-editor-bg: #fafafa;
+      --pg-preview-bg: #f4f4f5;
+      --pg-glow: rgba(0, 0, 0, 0.02);
+      --demo-preview-bg: #f8fafc;
+      --footer-bg: #fafafa;
+      --th-bg: rgba(0, 0, 0, 0.02);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-display);
+      font-size: 15px;
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ── Background glow ── */
+    body::before {
+      content: "";
+      position: fixed;
+      top: -30%;
+      left: 50%;
+      width: 100vw;
+      height: 100vw;
+      max-width: 1000px;
+      max-height: 1000px;
+      transform: translateX(-50%);
+      background: radial-gradient(circle,
+          var(--glow-color) 0%,
+          transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body>* {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── Navigation ── */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 3rem;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      background: var(--nav-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      z-index: 100;
+    }
+
+    .nav-logo {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .nav-logo span {
+      color: var(--accent2);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    .nav-badge {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 0.25rem 0.6rem;
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      background: var(--surface2);
+      color: var(--text);
+    }
+
+    /* ── Hero ── */
+    .hero {
+      padding: 8rem 3rem 6rem;
+      max-width: 1100px;
+      margin: 0 auto;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .hero-eyebrow {
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      color: var(--text);
+      font-weight: 500;
+      padding: 0.35rem 0.8rem;
+      border-radius: 99px;
+      background: var(--eyebrow-bg);
+      border: 1px solid var(--eyebrow-border);
+      margin-bottom: 2rem;
+      opacity: 0;
+      animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards 0.1s;
+      backdrop-filter: blur(8px);
+    }
+
+    .hero-headline {
+      font-size: clamp(2.5rem, 6vw, 4.5rem);
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      background: linear-gradient(180deg, var(--hero-grad-start) 0%, var(--hero-grad-end) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards 0.2s;
+    }
+
+    .hero-headline .accent {
+      background: linear-gradient(135deg, var(--hero-accent-start) 0%, var(--hero-accent-end) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-headline .dim {
+      color: var(--muted);
+      -webkit-text-fill-color: var(--muted);
+    }
+
+    .hero-sub {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      color: var(--muted);
+      max-width: 580px;
+      line-height: 1.5;
+      margin-bottom: 2.5rem;
+      opacity: 0;
+      animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards 0.3s;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards 0.4s;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      padding: 0.8rem 1.75rem;
+      border-radius: 99px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: var(--btn-primary-shadow);
+    }
+
+    .btn-primary:hover {
+      background: var(--btn-primary-hover);
+      transform: scale(1.02);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      background: var(--btn-secondary-bg);
+      color: var(--text);
+      padding: 0.8rem 1.75rem;
+      border-radius: 99px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      text-decoration: none;
+      border: 1px solid var(--btn-secondary-border);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      backdrop-filter: blur(8px);
+    }
+
+    .btn-secondary:hover {
+      background: var(--btn-secondary-hover);
+      border-color: var(--border2);
+    }
+
+    /* ── Stats strip ── */
+    .stats-strip {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      opacity: 0;
+      animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards 0.5s;
+      background: var(--stats-bg);
+      backdrop-filter: blur(12px);
+    }
+
+    .stat {
+      padding: 2.5rem 3rem;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .stat:last-child {
+      border-right: none;
+    }
+
+    .stat-num {
+      font-size: 2.5rem;
+      font-family: var(--font-display);
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -0.04em;
+      line-height: 1;
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* ── Section layout ── */
+    .section {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 6rem 3rem;
+    }
+
+    .section-label {
+      font-size: 0.85rem;
+      font-family: var(--font-mono);
+      color: var(--accent2);
+      font-weight: 500;
+      margin-bottom: 1rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .section-label::before {
+      content: "";
+      display: block;
+      width: 12px;
+      height: 1px;
+      background: var(--accent2);
+    }
+
+    .section-title {
+      font-size: 2.75rem;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin-bottom: 1rem;
+      color: var(--text);
+    }
+
+    .section-desc {
+      color: var(--muted);
+      font-size: 1.15rem;
+      max-width: 500px;
+      margin-bottom: 3rem;
+      line-height: 1.6;
+    }
+
+    /* ── Code block ── */
+    pre {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      background: var(--pre-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      overflow-x: auto;
+      line-height: 1.6;
+      color: var(--pre-color);
+      box-shadow: inset 0 1px 0 rgba(128, 128, 128, 0.08);
+    }
+
+    .tok-cls { color: var(--tok-cls); }
+    .tok-prop { color: var(--tok-prop); }
+    .tok-val  { color: var(--tok-val); }
+    .tok-cmt  { color: var(--tok-cmt); }
+    .tok-tag  { color: var(--tok-tag); }
+    .tok-attr { color: var(--tok-attr); }
+
+    /* ── Utility table ── */
+    .util-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .util-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      transition: all 0.2s ease;
+    }
+
+    .util-card:hover {
+      background: var(--surface2);
+      border-color: var(--border2);
+      transform: translateY(-2px);
+    }
+
+    .util-name {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--text);
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+    }
+
+    .util-output {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--accent2);
+      margin-bottom: 0.5rem;
+    }
+
+    .util-desc {
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* ── Playground ── */
+    .playground {
+      background: var(--playground-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.5);
+    }
+
+    .playground-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--playground-header-bg);
+    }
+
+    .playground-tabs {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .pg-tab {
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 0.4rem 1rem;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      background: transparent;
+      color: var(--muted);
+      transition: all 0.2s ease;
+    }
+
+    .pg-tab.active {
+      background: var(--surface2);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .pg-run-btn {
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 0.4rem 1.2rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      background: var(--text);
+      color: var(--bg);
+      transition: all 0.2s ease;
+    }
+
+    .pg-run-btn:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    .playground-body {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 400px;
+    }
+
+    .pg-editor {
+      border-right: 1px solid var(--border);
+      position: relative;
+      background: var(--pg-editor-bg);
+    }
+
+    .pg-editor [contenteditable] {
+      width: 100%;
+      height: 100%;
+      min-height: 400px;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--text);
+      padding: 1.5rem;
+      line-height: 1.6;
+      caret-color: var(--accent2);
+      white-space: pre-wrap;
+      overflow-y: auto;
+    }
+
+    .pg-preview {
+      padding: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--pg-preview-bg);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pg-preview::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center,
+          var(--pg-glow) 0%,
+          transparent 100%);
+      pointer-events: none;
+    }
+
+    /* ── Live demo cards ── */
+    .demos-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+      margin-bottom: 2rem;
+    }
+
+    .demo-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .demo-label {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .demo-label::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent2);
+    }
+
+    .demo-preview {
+      background: var(--demo-preview-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 120px;
+      position: relative;
+    }
+
+    /* ── Footer ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 3rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--footer-bg);
+    }
+
+    footer p {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    footer a {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    footer a:hover {
+      color: var(--accent2);
+    }
+
+    /* ── Animations ── */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border2);
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--muted);
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      nav {
+        padding: 1rem 1.5rem;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      .hero {
+        padding: 6rem 1.5rem 4rem;
+      }
+
+      .stats-strip {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .stat {
+        padding: 2rem 1.5rem;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .stat:nth-child(even) {
+        border-right: none;
+      }
+
+      .section {
+        padding: 4rem 1.5rem;
+      }
+
+      .playground-body {
+        grid-template-columns: 1fr;
+      }
+
+      .pg-editor {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+
+      footer {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+      }
+    }
+
+    /* ── Table ── */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      text-align: left;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text);
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--th-bg);
+    }
+
+    td {
+      padding: 1rem 1.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    td:first-child {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    td:nth-child(2) {
+      color: var(--accent2);
+    }
+
+    td:nth-child(3) {
+      color: var(--muted);
+    }
+
+    .table-wrapper {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      overflow-x: auto;
+    }
+
+    /* ── Dark Theme (system preference + manual override) ── */
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #000000;
+        --surface: #0a0a0a;
+        --surface2: #141414;
+        --border: rgba(255, 255, 255, 0.08);
+        --border2: rgba(255, 255, 255, 0.15);
+        --text: #ffffff;
+        --muted: #8a8f98;
+        --accent: #ffffff;
+        --accent2: #5e6ad2;
+        --nav-bg: rgba(0, 0, 0, 0.6);
+        --glow-color: rgba(94, 106, 210, 0.1);
+        --hero-grad-start: #ffffff;
+        --hero-grad-end: #a1a1aa;
+        --hero-accent-start: #a8b1ff;
+        --hero-accent-end: #5e6ad2;
+        --eyebrow-bg: rgba(255, 255, 255, 0.05);
+        --eyebrow-border: rgba(255, 255, 255, 0.1);
+        --btn-primary-bg: #ffffff;
+        --btn-primary-text: #000000;
+        --btn-primary-hover: #f4f4f5;
+        --btn-primary-shadow: 0 0 0 1px rgba(255,255,255,0.1), 0 4px 14px 0 rgba(255,255,255,0.1);
+        --btn-secondary-bg: rgba(255, 255, 255, 0.05);
+        --btn-secondary-border: rgba(255, 255, 255, 0.1);
+        --btn-secondary-hover: rgba(255, 255, 255, 0.1);
+        --stats-bg: rgba(0, 0, 0, 0.3);
+        --pre-bg: #050505;
+        --pre-color: #e4e4e7;
+        --tok-cls: #93c5fd;
+        --tok-prop: #c084fc;
+        --tok-val: #fcd34d;
+        --tok-cmt: #52525b;
+        --tok-tag: #f472b6;
+        --tok-attr: #a78bfa;
+        --playground-bg: #050505;
+        --playground-header-bg: rgba(255, 255, 255, 0.02);
+        --pg-editor-bg: rgba(255, 255, 255, 0.01);
+        --pg-preview-bg: #0a0a0a;
+        --pg-glow: rgba(255, 255, 255, 0.03);
+        --demo-preview-bg: #050505;
+        --footer-bg: #050505;
+        --th-bg: rgba(255, 255, 255, 0.02);
+      }
+    }
+
+    /* Manual dark override (regardless of system preference) */
+    :root[data-theme="dark"] {
+      --bg: #000000;
+      --surface: #0a0a0a;
+      --surface2: #141414;
+      --border: rgba(255, 255, 255, 0.08);
+      --border2: rgba(255, 255, 255, 0.15);
+      --text: #ffffff;
+      --muted: #8a8f98;
+      --accent: #ffffff;
+      --accent2: #5e6ad2;
+      --nav-bg: rgba(0, 0, 0, 0.6);
+      --glow-color: rgba(94, 106, 210, 0.1);
+      --hero-grad-start: #ffffff;
+      --hero-grad-end: #a1a1aa;
+      --hero-accent-start: #a8b1ff;
+      --hero-accent-end: #5e6ad2;
+      --eyebrow-bg: rgba(255, 255, 255, 0.05);
+      --eyebrow-border: rgba(255, 255, 255, 0.1);
+      --btn-primary-bg: #ffffff;
+      --btn-primary-text: #000000;
+      --btn-primary-hover: #f4f4f5;
+      --btn-primary-shadow: 0 0 0 1px rgba(255,255,255,0.1), 0 4px 14px 0 rgba(255,255,255,0.1);
+      --btn-secondary-bg: rgba(255, 255, 255, 0.05);
+      --btn-secondary-border: rgba(255, 255, 255, 0.1);
+      --btn-secondary-hover: rgba(255, 255, 255, 0.1);
+      --stats-bg: rgba(0, 0, 0, 0.3);
+      --pre-bg: #050505;
+      --pre-color: #e4e4e7;
+      --tok-cls: #93c5fd;
+      --tok-prop: #c084fc;
+      --tok-val: #fcd34d;
+      --tok-cmt: #52525b;
+      --tok-tag: #f472b6;
+      --tok-attr: #a78bfa;
+      --playground-bg: #050505;
+      --playground-header-bg: rgba(255, 255, 255, 0.02);
+      --pg-editor-bg: rgba(255, 255, 255, 0.01);
+      --pg-preview-bg: #0a0a0a;
+      --pg-glow: rgba(255, 255, 255, 0.03);
+      --demo-preview-bg: #050505;
+      --footer-bg: #050505;
+      --th-bg: rgba(255, 255, 255, 0.02);
+    }
+  </style>
+  <script>
+   
+   
+    const _saved = localStorage.getItem("nx-theme");
+    if (_saved) document.documentElement.setAttribute("data-theme", _saved);
+  </script>
+</head>
+
+<body>
+  <!-- Navigation -->
+  <nav>
+    <div class="nav-logo"><span>nx</span>.js</div>
+    <div class="nav-links">
+      <a href="#utilities">Utilities</a>
+      <a href="#playground">Playground</a>
+      <a href="#reference">Reference</a>
+      <button id="theme-toggle" title="Toggle theme" style="background: transparent; border: none; cursor: pointer; color: var(--text); display: flex; align-items: center; justify-content: center; margin-left: 0.5rem; transition: color 0.2s ease; padding: 0;">
+        <svg id="theme-icon-dark" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg id="theme-icon-light" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+      </button>
+    </div>
+    <div class="nav-badge">v1.0.0</div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <p class="hero-eyebrow">// utility-first css engine</p>
+    <h1 class="hero-headline">
+      Style with<br /><span class="accent">class names.</span><br />
+      <span class="dim">Zero config.</span>
+    </h1>
+    <p class="hero-sub">
+      Add
+      <code style="
+            font-family: var(--font-mono);
+            background: var(--surface);
+            padding: 2px 6px;
+            border-radius: 2px;
+            font-size: 0.9em;
+          ">nx-*</code>
+      classes to any element. nx.js scans the DOM, parses them, applies inline
+      styles, and removes the class. No build step. No stylesheet. One script
+      tag.
+    </p>
+    <div class="hero-actions">
+      <a href="#playground" class="btn-primary">Try it live →</a>
+      <a href="#utilities" class="btn-secondary">Browse utilities</a>
+    </div>
+  </section>
+
+  <!-- Stats strip -->
+  <div class="stats-strip">
+    <div class="stat">
+      <span class="stat-num">80+</span>
+      <span class="stat-label">Utility Categories</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">500+</span>
+      <span class="stat-label">Class Variants</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">0</span>
+      <span class="stat-label">Build Steps</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">~9kb</span>
+      <span class="stat-label">Minified Size</span>
+    </div>
+  </div>
+
+  <!-- How it works -->
+  <section class="section">
+    <p class="section-label">// how it works</p>
+    <h2 class="section-title">One script.<br />Infinite styles.</h2>
+    <p class="section-desc">
+      Drop the script into your page and write nx-* classes directly in your
+      HTML.
+    </p>
+
+    <pre><code><span class="tok-cmt">&lt;!-- 1. Include the engine --&gt;</span>
+<span class="tok-tag">&lt;script</span> <span class="tok-attr">src</span>=<span class="tok-val">"nx.js"</span><span class="tok-tag">&gt;&lt;/script&gt;</span>
+
+<span class="tok-cmt">&lt;!-- 2. Use nx-* classes freely --&gt;</span>
+<span class="tok-tag">&lt;div</span> <span class="tok-attr">class</span>=<span class="tok-val">"nx-flex nx-gap-4 nx-p-6 nx-bg-slate-900 nx-rounded-xl"</span><span class="tok-tag">&gt;</span>
+  <span class="tok-tag">&lt;h1</span> <span class="tok-attr">class</span>=<span class="tok-val">"nx-text-4xl nx-font-bold nx-text-white nx-tracking-tight"</span><span class="tok-tag">&gt;</span>
+    Hello, nx
+  <span class="tok-tag">&lt;/h1&gt;</span>
+  <span class="tok-tag">&lt;p</span> <span class="tok-attr">class</span>=<span class="tok-val">"nx-text-slate-400 nx-leading-relaxed"</span><span class="tok-tag">&gt;</span>
+    No CSS files. No compilation. Just class names.
+  <span class="tok-tag">&lt;/p&gt;</span>
+<span class="tok-tag">&lt;/div&gt;</span>
+
+<span class="tok-cmt">&lt;!-- 3. nx.js converts them to inline styles automatically --&gt;
+&lt;!-- ↓ Output in the DOM after processing: ↓ --&gt;</span>
+<span class="tok-tag">&lt;div</span> <span class="tok-attr">style</span>=<span class="tok-val">"display:flex; gap:16px; padding:24px; background-color:#0f172a; border-radius:0.75rem"</span><span class="tok-tag">&gt;</span>
+  ...
+<span class="tok-tag">&lt;/div&gt;</span></code></pre>
+  </section>
+
+  <!-- Utilities showcase -->
+  <section class="section" id="utilities">
+    <p class="section-label">// utilities</p>
+    <h2 class="section-title">Everything you need.</h2>
+    <p class="section-desc">
+      Covering spacing, color, typography, layout, borders, and more — all
+      with arbitrary value support.
+    </p>
+
+    <div class="util-grid">
+      <div class="util-card">
+        <div class="util-name">nx-p-{n} · nx-m-{n}</div>
+        <div class="util-output">padding: {n×4}px · margin: {n×4}px</div>
+        <div class="util-desc">Full side control: t/r/b/l/x/y variants</div>
+      </div>
+      <div class="util-card">
+        <div class="util-name">nx-bg-{color}-{shade}</div>
+        <div class="util-output">background-color: …</div>
+        <div class="util-desc">21 color palettes × 11 shades each</div>
+      </div>
+      <div class="util-card">
+        <div class="util-name">nx-text-{color}-{shade}</div>
+        <div class="util-output">color: …</div>
+        <div class="util-desc">Same full palette as background</div>
+      </div>
+      <div class="util-card">
+        <div class="util-name">nx-text-{size}</div>
+        <div class="util-output">font-size: …</div>
+        <div class="util-desc">xs → 9xl — 13 size steps</div>
+      </div>
+      <div class="util-card">
+        <div class="util-name">nx-font-{weight}</div>
+        <div class="util-output">font-weight: 100–900</div>
+        <div class="util-desc">
+          thin extralight light normal medium semibold bold extrabold black
+        </div>
+      </div>
+      <div class="util-card">
+        <div class="util-name">nx-flex · nx-grid</div>
+        <div class="util-output">display: flex | grid</div>
+        <div class="util-desc">+ direction, wrap, justify, items, gap</div>
+      </div>
+      <div class="util-card">
+        <div class="util-name">nx-w-{n} · nx-h-{n}</div>
+        <div class="util-output">width | height: …</div>
+        <div class="util-desc">Spacing scale + full, screen, arbitrary</div>
+      </div>
+      <div class="util-card">
+        <div class="util-name">nx-rounded-{size}</div>
+        <div class="util-output">border-radius: …</div>
+        <div class="util-desc">
+          none sm md lg xl 2xl 3xl full + per-corner
+        </div>
+      </div>
+      <div class="util-card">
+        <div class="util-name">nx-border-{n}</div>
+        <div class="util-output">border-width: {n}px</div>
+        <div class="util-desc">+ border-color, style, per-side variants</div>
+      </div>
+      <div class="util-card">
+        <div class="util-name">nx-shadow-{size}</div>
+        <div class="util-output">box-shadow: …</div>
+        <div class="util-desc">sm md lg xl 2xl inner none</div>
+      </div>
+      <div class="util-card">
+        <div class="util-name">nx-opacity-{n}</div>
+        <div class="util-output">opacity: 0-1</div>
+        <div class="util-desc">
+          0 5 10 20 25 30 40 50 60 70 75 80 90 95 100
+        </div>
+      </div>
+      <div class="util-card">
+        <div class="util-name">nx-[prop:value]</div>
+        <div class="util-output">Any CSS property</div>
+        <div class="util-desc">Escape hatch for anything not covered</div>
+      </div>
+      <div class="util-card">
+        <div class="util-name">dark:nx-{utility}</div>
+        <div class="util-output">Apply in dark mode</div>
+        <div class="util-desc">Adapts seamlessly to the active theme</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Live demos -->
+  <section class="section">
+    <p class="section-label">// live demos</p>
+    <h2 class="section-title">See it in action.</h2>
+    <p class="section-desc">
+      These elements are styled entirely with nx-* classes, converted to
+      inline styles by nx.js.
+    </p>
+
+    <div class="demos-grid">
+      <div class="demo-card">
+        <div class="demo-label">Button</div>
+        <div class="demo-preview">
+          <button id="demo-btn">Click me</button>
+        </div>
+        <pre style="font-size: 0.72rem"><span class="tok-cls">nx-px-5 nx-py-2 nx-bg-blue-600</span>
+<span class="tok-cls">nx-text-white nx-font-semibold</span>
+<span class="tok-cls">nx-rounded-lg nx-text-sm</span>
+<span class="tok-cls">nx-cursor-pointer nx-shadow-md</span></pre>
+      </div>
+
+      <div class="demo-card">
+        <div class="demo-label">Card</div>
+        <div class="demo-preview">
+          <div id="demo-card"></div>
+        </div>
+        <pre style="font-size: 0.72rem"><span class="tok-cls">nx-p-4 nx-bg-white dark:nx-bg-slate-900 nx-rounded-xl</span>
+<span class="tok-cls">nx-shadow-lg nx-w-full nx-border-1</span>
+<span class="tok-cls">nx-border-slate-200 dark:nx-border-slate-800</span></pre>
+      </div>
+
+      <div class="demo-card">
+        <div class="demo-label">Badge row</div>
+        <div class="demo-preview" style="
+              gap: 8px;
+              flex-wrap: wrap;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+            ">
+          <span id="badge-1"></span>
+          <span id="badge-2"></span>
+          <span id="badge-3"></span>
+        </div>
+        <pre style="font-size: 0.72rem"><span class="tok-cls">nx-px-3 nx-py-1 nx-rounded-full</span>
+<span class="tok-cls">nx-text-xs nx-font-semibold</span>
+<span class="tok-cls">nx-bg-emerald-100 dark:nx-bg-emerald-900</span>
+<span class="tok-cls">nx-text-emerald-800 dark:nx-text-emerald-300</span></pre>
+      </div>
+
+      <div class="demo-card">
+        <div class="demo-label">Typography stack</div>
+        <div class="demo-preview" style="display: block; text-align: left; width: 100%">
+          <p id="typo-1"></p>
+          <p id="typo-2"></p>
+          <p id="typo-3"></p>
+        </div>
+        <pre style="font-size: 0.72rem"><span class="tok-cls">nx-text-xl nx-font-bold nx-tracking-tight</span>
+<span class="tok-cls">nx-text-slate-900 dark:nx-text-white</span>
+<span class="tok-cls">nx-leading-snug</span></pre>
+      </div>
+
+      <div class="demo-card">
+        <div class="demo-label">Flex layout</div>
+        <div class="demo-preview">
+          <div id="demo-flex"></div>
+        </div>
+        <pre style="font-size: 0.72rem"><span class="tok-cls">nx-flex nx-gap-2 nx-items-center</span>
+<span class="tok-cls">nx-justify-between nx-p-3 nx-rounded-lg</span>
+<span class="tok-cls">nx-bg-slate-100 dark:nx-bg-slate-900</span></pre>
+      </div>
+
+      <div class="demo-card">
+        <div class="demo-label">Color palette</div>
+        <div class="demo-preview" style="
+              gap: 6px;
+              display: flex;
+              flex-wrap: wrap;
+              justify-content: center;
+            ">
+          <div id="swatch-red"></div>
+          <div id="swatch-orange"></div>
+          <div id="swatch-amber"></div>
+          <div id="swatch-lime"></div>
+          <div id="swatch-teal"></div>
+          <div id="swatch-blue"></div>
+          <div id="swatch-violet"></div>
+          <div id="swatch-pink"></div>
+        </div>
+        <pre style="font-size: 0.72rem"><span class="tok-cls">nx-w-8 nx-h-8 nx-rounded-md</span>
+<span class="tok-cls">nx-bg-red-500</span>
+<span class="tok-cls">nx-bg-teal-500  nx-bg-blue-500</span></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- Playground -->
+  <section class="section" id="playground">
+    <p class="section-label">// playground</p>
+    <h2 class="section-title">Try it yourself.</h2>
+    <p class="section-desc">
+      Write any HTML with nx-* classes. Click Run to see the styles applied
+      live.
+    </p>
+
+    <div class="playground">
+      <div class="playground-header">
+        <div class="playground-tabs">
+          <button class="pg-tab active">HTML</button>
+          <button class="pg-tab" style="opacity: 0.4; cursor: not-allowed">
+            CSS
+          </button>
+        </div>
+        <button class="pg-run-btn" onclick="runPlayground()">▶ Run</button>
+      </div>
+      <div class="playground-body">
+        <div class="pg-editor">
+          <div id="pg-input" contenteditable="true" spellcheck="false">&lt;div class="nx-p-8 nx-bg-white dark:nx-bg-slate-900 nx-rounded-2xl nx-shadow-xl nx-max-w-[280px] nx-mx-auto nx-border-1 nx-border-slate-200 dark:nx-border-slate-800"&gt;
+  &lt;div class="nx-w-12 nx-h-12 nx-bg-blue-500 nx-rounded-xl nx-mb-4"&gt;&lt;/div&gt;
+  &lt;h2 class="nx-text-xl nx-font-bold nx-text-slate-900 dark:nx-text-white nx-mb-1 nx-tracking-tight"&gt;
+    Adaptive Card
+  &lt;/h2&gt;
+  &lt;p class="nx-text-sm nx-text-slate-500 dark:nx-text-slate-400 nx-leading-relaxed nx-mb-4"&gt;
+    This component uses the new dark: prefix to adapt its appearance automatically.
+  &lt;/p&gt;
+  &lt;button class="nx-px-4 nx-py-2 nx-bg-blue-600 nx-text-white nx-text-sm nx-font-semibold nx-rounded-lg nx-w-full nx-border-none"&gt;
+    Get started
+  &lt;/button&gt;
+&lt;/div&gt;</div>
+        </div>
+        <div class="pg-preview" id="pg-output">
+          <!-- Preview renders here -->
+        </div>
+      </div>
+    </div>
+
+    <p style="
+          font-family: var(--font-mono);
+          font-size: 0.75rem;
+          color: var(--muted);
+          margin-top: 1rem;
+        ">
+      Try: <code style="color: var(--accent)">nx-bg-red-500</code>&nbsp;
+      <code style="color: var(--accent)">nx-text-3xl</code>&nbsp;
+      <code style="color: var(--accent)">nx-grid nx-grid-cols-2</code>&nbsp;
+      <code style="color: var(--accent)">nx-[color:hotpink]</code>
+    </p>
+  </section>
+
+  <!-- Reference table -->
+  <section class="section" id="reference">
+    <p class="section-label">// quick reference</p>
+    <h2 class="section-title">Cheat sheet.</h2>
+    <p class="section-desc">Most-used utilities at a glance.</p>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Class</th>
+            <th>CSS Output</th>
+            <th>Example</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>nx-p-{n}</td>
+            <td>padding: {n×4}px</td>
+            <td>nx-p-4 → padding: 16px</td>
+          </tr>
+          <tr>
+            <td>nx-px-{n}</td>
+            <td>padding-left + right</td>
+            <td>nx-px-6 → 24px</td>
+          </tr>
+          <tr>
+            <td>nx-mt-{n}</td>
+            <td>margin-top: {n×4}px</td>
+            <td>nx-mt-8 → 32px</td>
+          </tr>
+          <tr>
+            <td>nx-bg-{color}-{shade}</td>
+            <td>background-color: …</td>
+            <td>nx-bg-blue-500</td>
+          </tr>
+          <tr>
+            <td>nx-text-{color}-{shade}</td>
+            <td>color: …</td>
+            <td>nx-text-red-700</td>
+          </tr>
+          <tr>
+            <td>nx-border-{color}-{shade}</td>
+            <td>border-color: …</td>
+            <td>nx-border-gray-200</td>
+          </tr>
+          <tr>
+            <td>nx-text-{size}</td>
+            <td>font-size: …</td>
+            <td>nx-text-2xl → 1.5rem</td>
+          </tr>
+          <tr>
+            <td>nx-font-{weight}</td>
+            <td>font-weight: …</td>
+            <td>nx-font-bold → 700</td>
+          </tr>
+          <tr>
+            <td>nx-leading-{name}</td>
+            <td>line-height: …</td>
+            <td>nx-leading-relaxed → 1.625</td>
+          </tr>
+          <tr>
+            <td>nx-tracking-{name}</td>
+            <td>letter-spacing: …</td>
+            <td>nx-tracking-tight → -0.025em</td>
+          </tr>
+          <tr>
+            <td>nx-text-center</td>
+            <td>text-align: center</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>nx-flex</td>
+            <td>display: flex</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>nx-justify-between</td>
+            <td>justify-content: space-between</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>nx-items-center</td>
+            <td>align-items: center</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>nx-gap-{n}</td>
+            <td>gap: {n×4}px</td>
+            <td>nx-gap-4 → 16px</td>
+          </tr>
+          <tr>
+            <td>nx-grid-cols-{n}</td>
+            <td>grid-template-columns: repeat(n,…)</td>
+            <td>nx-grid-cols-3</td>
+          </tr>
+          <tr>
+            <td>nx-w-full</td>
+            <td>width: 100%</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>nx-h-screen</td>
+            <td>height: 100vh</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>nx-rounded-{size}</td>
+            <td>border-radius: …</td>
+            <td>nx-rounded-xl → 0.75rem</td>
+          </tr>
+          <tr>
+            <td>nx-shadow-{size}</td>
+            <td>box-shadow: …</td>
+            <td>nx-shadow-lg</td>
+          </tr>
+          <tr>
+            <td>nx-opacity-{n}</td>
+            <td>opacity: n/100</td>
+            <td>nx-opacity-50 → 0.5</td>
+          </tr>
+          <tr>
+            <td>nx-hidden</td>
+            <td>display: none</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>nx-truncate</td>
+            <td>overflow hidden + ellipsis</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>nx-transition</td>
+            <td>transition: all 150ms ease</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>nx-cursor-pointer</td>
+            <td>cursor: pointer</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>nx-select-none</td>
+            <td>user-select: none</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>nx-relative / nx-absolute</td>
+            <td>position: …</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>nx-z-{n}</td>
+            <td>z-index: n</td>
+            <td>nx-z-10</td>
+          </tr>
+          <tr>
+            <td>nx-overflow-hidden</td>
+            <td>overflow: hidden</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>nx-scale-{n}</td>
+            <td>transform: scale(…)</td>
+            <td>nx-scale-110</td>
+          </tr>
+          <tr>
+            <td>nx-[prop:value]</td>
+            <td>Any CSS property</td>
+            <td>nx-[color:hotpink]</td>
+          </tr>
+          <tr>
+            <td>dark:nx-{utility}</td>
+            <td>Apply in dark mode</td>
+            <td>dark:nx-bg-slate-900</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    <p>
+      nx.js — built with zero dependencies
+    </p>
+    <p style="font-size: 0.7rem">
+      prefix: <span style="color: var(--accent)">nx-</span>
+    </p>
+  </footer>
+
+  <!-- Load nx.js engine -->
+  <script src="nx.js"></script>
+
+  <script>
+
+     window.addEventListener("DOMContentLoaded", function () {
+      // Button demo
+      const btn = document.getElementById("demo-btn");
+      btn.className =
+        "nx-px-5 nx-py-2 nx-bg-blue-600 nx-text-white nx-font-semibold nx-rounded-lg nx-text-sm nx-cursor-pointer nx-shadow-md nx-border-0";
+
+      // Card demo
+      const card = document.getElementById("demo-card");
+      card.className =
+        "nx-p-4 nx-bg-white dark:nx-bg-slate-900 nx-rounded-xl nx-shadow-lg nx-w-full nx-border-1 nx-border-slate-200 dark:nx-border-slate-800";
+      card.innerHTML =
+        '<div class="nx-w-8 nx-h-8 nx-bg-indigo-500 nx-rounded-lg nx-mb-2"></div><p class="nx-text-sm nx-font-semibold nx-text-slate-900 dark:nx-text-white">Preview card</p><p class="nx-text-xs nx-text-slate-500 dark:nx-text-slate-400">nx-powered</p>';
+
+      // Badges
+      const badges = [
+        {
+          id: "badge-1",
+          classes:
+            "nx-px-3 nx-py-1 nx-rounded-full nx-text-xs nx-font-semibold nx-bg-emerald-100 nx-text-emerald-800 dark:nx-bg-emerald-900 dark:nx-text-emerald-300",
+          text: "Success",
+        },
+        {
+          id: "badge-2",
+          classes:
+            "nx-px-3 nx-py-1 nx-rounded-full nx-text-xs nx-font-semibold nx-bg-amber-100 nx-text-amber-800 dark:nx-bg-amber-900 dark:nx-text-amber-300",
+          text: "Warning",
+        },
+        {
+          id: "badge-3",
+          classes:
+            "nx-px-3 nx-py-1 nx-rounded-full nx-text-xs nx-font-semibold nx-bg-red-100 nx-text-red-800 dark:nx-bg-red-900 dark:nx-text-red-300",
+          text: "Error",
+        },
+      ];
+      badges.forEach(function (b) {
+        const el = document.getElementById(b.id);
+        el.className = b.classes;
+        el.textContent = b.text;
+      });
+
+      // Typography stack
+      const typos = [
+        {
+          id: "typo-1",
+          classes:
+            "nx-text-xl nx-font-bold nx-text-slate-900 dark:nx-text-white nx-tracking-tight nx-leading-snug",
+          text: "Display Heading",
+        },
+        {
+          id: "typo-2",
+          classes: "nx-text-sm nx-text-slate-600 dark:nx-text-gray-300 nx-leading-relaxed",
+          text: "Body text with comfortable line-height.",
+        },
+        {
+          id: "typo-3",
+          classes:
+            "nx-text-xs nx-text-slate-500 dark:nx-text-gray-500 nx-uppercase nx-tracking-wide",
+          text: "Caption / Label",
+        },
+      ];
+      typos.forEach(function (t) {
+        const el = document.getElementById(t.id);
+        el.className = t.classes;
+        el.textContent = t.text;
+      });
+
+      // Flex layout demo
+      const flex = document.getElementById("demo-flex");
+      flex.className =
+        "nx-flex nx-gap-2 nx-items-center nx-justify-between nx-p-3 nx-bg-slate-100 dark:nx-bg-slate-900 nx-rounded-lg nx-w-full";
+      flex.innerHTML =
+        '<div class="nx-flex nx-items-center nx-gap-2"><div class="nx-w-6 nx-h-6 nx-bg-blue-500 nx-rounded-md"></div><span class="nx-text-sm nx-font-semibold nx-text-slate-900 dark:nx-text-white">Item</span></div><span class="nx-text-xs nx-text-slate-600 dark:nx-text-gray-400 nx-bg-slate-200 dark:nx-bg-slate-800 nx-px-2 nx-py-1 nx-rounded">new</span>';
+
+      // Swatches
+      const swatches = [
+        {
+          id: "swatch-red",
+          cls: "nx-w-8 nx-h-8 nx-rounded-md nx-bg-red-500",
+        },
+        {
+          id: "swatch-orange",
+          cls: "nx-w-8 nx-h-8 nx-rounded-md nx-bg-orange-500",
+        },
+        {
+          id: "swatch-amber",
+          cls: "nx-w-8 nx-h-8 nx-rounded-md nx-bg-amber-400",
+        },
+        {
+          id: "swatch-lime",
+          cls: "nx-w-8 nx-h-8 nx-rounded-md nx-bg-lime-500",
+        },
+        {
+          id: "swatch-teal",
+          cls: "nx-w-8 nx-h-8 nx-rounded-md nx-bg-teal-500",
+        },
+        {
+          id: "swatch-blue",
+          cls: "nx-w-8 nx-h-8 nx-rounded-md nx-bg-blue-500",
+        },
+        {
+          id: "swatch-violet",
+          cls: "nx-w-8 nx-h-8 nx-rounded-md nx-bg-violet-500",
+        },
+        {
+          id: "swatch-pink",
+          cls: "nx-w-8 nx-h-8 nx-rounded-md nx-bg-pink-500",
+        },
+      ];
+      swatches.forEach(function (s) {
+        const el = document.getElementById(s.id);
+        el.className = s.cls;
+      });
+
+      // Apply all nx classes
+      if (window.NX) NX.apply();
+
+      // Playground - initial render
+      runPlayground();
+    });
+
+    // ── Playground ────────────────────────────────────────────────────────────
+    function runPlayground() {
+      const input = document.getElementById("pg-input").innerText;
+      const output = document.getElementById("pg-output");
+      output.innerHTML = input;
+
+      // Apply nx.js to the preview container
+      if (window.NX) NX.apply(output);
+    }
+
+    // Also run on Ctrl+Enter
+    document
+      .getElementById("pg-input")
+      .addEventListener("keydown", function (e) {
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") runPlayground();
+      });
+
+    // Theme toggle
+    const themeToggle = document.getElementById("theme-toggle");
+    const themeIconDark = document.getElementById("theme-icon-dark");
+    const themeIconLight = document.getElementById("theme-icon-light");
+
+    // Get the effective theme, considering system preference
+    function getEffectiveTheme() {
+      const attr = document.documentElement.getAttribute("data-theme");
+      if (attr) return attr;
+      return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+
+    function updateThemeIcon(theme) {
+      if (theme === "dark") {
+        // Currently dark - show sun icon (click to go light)
+        themeIconLight.style.display = "block";
+        themeIconDark.style.display = "none";
+      } else {
+        // Currently light - show moon icon (click to go dark)
+        themeIconDark.style.display = "block";
+        themeIconLight.style.display = "none";
+      }
+    }
+
+    updateThemeIcon(getEffectiveTheme());
+
+    // Also update icon if OS theme changes and no manual override is set
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function() {
+      if (!localStorage.getItem("nx-theme")) {
+        updateThemeIcon(getEffectiveTheme());
+      }
+    });
+
+    themeToggle.addEventListener("click", function() {
+      const current = getEffectiveTheme();
+      const newTheme = current === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", newTheme);
+      localStorage.setItem("nx-theme", newTheme);
+      updateThemeIcon(newTheme);
+    });
+  </script>
+</body>
+
+</html>
